@@ -10,16 +10,15 @@ public class ReservationService {
     public ReservationService(Course course) {
         this.course = course;
     }
-
     public String reserve(Student s) {
-        if (course.seats <= 0) return "FULL";
-        int fee = course.fee;
-        int total = "STUDENT".equals(s.plan) ? (int)(fee * 90L / 100) : fee;
-        charges.add(total);
-        course.seats--;
-        rows.add(new Reservation(s.name, course.title, total));
-        String price = String.format(java.util.Locale.ROOT, "%d,%02d €", total / 100, total % 100);
-        messages.add(s.name + ", " + course.title + " u konfirmua për " + price);
+        if (!seats.available(course)) return "FULL";
+        int total = pricing.price(s.plan(), course.fee);
+        if (!payment.charge(total)) return "DECLINED";
+
+        Reservation r = new Reservation(s.name(), course.title, total);
+        seats.take(course);
+        store.save(r);
+        notifier.send(r);
         return "CONFIRMED";
     }
 }
