@@ -16,6 +16,11 @@ public class ReservationTest {
         check(r.student.equals("Ana") && r.course.equals(course.title) && r.cents == 9000, "Rezervimi");
         check(service.charges.equals(List.of(9000)), "Pagesat");
         check(service.messages.equals(List.of("Ana, Java Advanced u konfirmua për 90,00 €")), "SMS");
+
+        Course staffCourse = new Course("Java Advanced", 10000, 1);
+        ReservationService staffService = new ReservationService(staffCourse);
+        check(staffService.reserve(new Student("Drita", "STAFF")).equals("CONFIRMED"), "STAFF");
+        check(staffService.rows.get(0).cents == 7500, "Çmimi STAFF");
         System.out.println("OK");
     }
 }
